@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+httpx
+guessit
+send2trash
+pytest
+# optional native window instead of the browser:
+# pywebview

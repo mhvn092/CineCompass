@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CineCompass — Your Cinephile Backlog Recommender</title>
+<meta name="description" content="CineCompass scans your movie library, scores every unwatched film, and uses a local AI to tell you what to watch tonight and what to delete.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">🎬</span>CineCompass</div>
+  <nav id="nav" aria-label="Main">
+    <button data-view="tonight" class="active" id="nav-tonight">Tonight</button>
+    <button data-view="backlog" id="nav-backlog">Backlog<span class="count" id="c-active">0</span></button>
+    <button data-view="seen" id="nav-seen">Seen &amp; Taste<span class="count" id="c-seen">0</span></button>
+    <button data-view="review" id="nav-review">Review<span class="count" id="c-review">0</span></button>
+    <button data-view="settings" id="nav-settings">Settings</button>
+  </nav>
+  <div class="tools">
+    <span class="chip" id="ollamaChip" title="Local LLM status"><span class="dot" id="ollamaDot"></span><span id="ollamaTxt">AI offline</span></span>
+    <button class="btn" id="btnScan">⟳ Scan</button>
+    <button class="btn primary" id="btnJudge">✨ Judge with AI</button>
+  </div>
+</header>
+<div class="jobbar"><i id="jobFill"></i></div>
+<div class="jobmsg" id="jobMsg" hidden></div>
+
+<main>
+  <!-- TONIGHT -->
+  <section class="view active" id="view-tonight">
+    <div class="hero">
+      <h1>What should you watch tonight?</h1>
+      <p>Pick your time, describe the mood — your local AI ranks the backlog and explains the pick.</p>
+    </div>
+    <div class="finder panel">
+      <div class="time-row" id="timeRow">
+        <button class="pill" data-min="60">≤ 1 hour</button>
+        <button class="pill" data-min="90">≤ 90 min</button>
+        <button class="pill active" data-min="120">≤ 2 hours</button>
+        <button class="pill" data-min="">Any length</button>
+      </div>
+      <div class="promptbox">
+        <textarea id="tonightPrompt" rows="2" placeholder="e.g. something short and funny, or a slow meditative masterpiece from the 70s…"></textarea>
+        <button class="btn primary" id="btnTonight">Find my film</button>
+      </div>
+    </div>
+    <div id="tonightOut"></div>
+  </section>
+
+  <!-- BACKLOG -->
+  <section class="view" id="view-backlog">
+    <div class="stats" id="stats"></div>
+    <div class="panel fastzone" id="fastZone"></div>
+    <div class="filters">
+      <input class="field" id="q" type="search" placeholder="🔍 Search title, director, year or note…">
+      <select class="field" id="dirSel"></select>
+      <div class="time-row" id="bucketRow" style="margin:0">
+        <button class="pill active" data-b="ALL">All</button>
+        <button class="pill" data-b="MUST WATCH">🔥 Must</button>
+        <button class="pill" data-b="WATCH">⭐ Watch</button>
+        <button class="pill" data-b="KEEP">💡 Keep</button>
+        <button class="pill" data-b="DELETE">🗑 Delete</button>
+        <button class="pill fast" data-b="FAST">⚡ 1-film folders</button>
+      </div>
+    </div>
+    <div class="panel tablewrap">
+      <table>
+        <thead><tr>
+          <th data-s="group">Group</th><th data-s="title">Film</th><th data-s="runtime_min">Runtime</th>
+          <th data-s="year">Year</th><th data-s="score">Score</th><th data-s="decision">Verdict</th><th class="snip">Cinephile note</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SEEN -->
+  <section class="view" id="view-seen">
+    <div class="panel">
+      <h2 class="section-title">Teach it your taste</h2>
+      <p class="sub">Rate the films you have already watched. Ratings raise or lower the <b>Director affinity</b> score of every film still in your backlog, and the AI uses them to personalise its verdicts.</p>
+      <div class="grid" id="seenGrid"></div>
+    </div>
+  </section>
+
+  <!-- REVIEW -->
+  <section class="view" id="view-review">
+    <div class="panel">
+      <h2 class="section-title">Needs a human eye</h2>
+      <p class="sub">Files whose title or year the parser was unsure about. Fix them once and they're confirmed.</p>
+      <div id="reviewList"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="view-settings">
+    <div class="panel"><div class="form" id="settingsForm"></div></div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Film details"></aside>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
